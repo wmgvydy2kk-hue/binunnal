@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>비는 날</title>
+<meta name="robots" content="noindex">
+<meta property="og:title" content="비는 날">
+<meta property="og:description" content="1월에 시간 되는 날을 칠해 주세요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#20242b;--soft:#69707c;--tile:#f3f4f7;--hair:#dfe2e8;--sun:#b23a3a;--me:#4568a8}
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:var(--ink);font:400 15px/1.55 "Pretendard Variable",Pretendard,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+.app{max-width:430px;min-height:100vh;min-height:100dvh;margin:auto;padding:28px 20px 24px;display:flex;flex-direction:column}
+
+/* 들어가기 */
+.join{flex:1;display:flex;flex-direction:column}
+.art{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:-28px -20px 30px}
+.art div{height:46px;position:relative}
+.art .day{background:var(--tile)}
+.art .bars{top:0;padding:3px 0}
+.join h1{font-weight:600;font-size:38px;line-height:1.15;letter-spacing:-.03em}
+.join .sub{color:var(--soft);margin:6px 0 30px}
+.join label,.q{font-size:14px;font-weight:500;color:var(--soft);display:block}
+.join input{width:100%;height:46px;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:none;font-size:20px;font-weight:500;margin-bottom:26px;outline-offset:4px}
+.join input::placeholder{color:#8a919c;font-weight:400}
+.colors{display:flex;justify-content:space-between;margin-top:12px}
+.colors button{width:34px;height:34px;border-radius:50%;position:relative}
+.colors button::before{content:'';position:absolute;inset:-5px}
+.colors button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 4.5px var(--ink)}
+.colors button:disabled{opacity:.22;cursor:default}
+.go{margin-top:auto;height:54px;border-radius:6px;background:var(--ink);color:#fff;font-size:16px;font-weight:500;width:100%}
+.go:disabled{background:#e6e8ed;color:#69707c;cursor:default}
+
+/* 달력 */
+.top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px}
+.top h2{font-weight:600;font-size:30px;line-height:1.2;letter-spacing:-.03em}
+.tabs{display:flex;gap:20px}
+.tabs button{padding:8px 0;color:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:600}
+.bar{height:46px;margin-bottom:16px;display:flex;align-items:center}
+.modes{display:grid;grid-template-columns:2fr 3fr;width:100%;height:46px;background:var(--tile);border-radius:8px;padding:3px}
+.modes button{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:6px;color:var(--soft)}
+.modes button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--hair)}
+.sw{width:18px;height:18px;border-radius:2px;background:#d5d9e1;display:flex;justify-content:flex-end}
+.sw::after{content:'';width:100%;height:100%;background:var(--me);border-radius:2px}
+.sw.l::after{width:50%}
+.people{display:flex;flex-wrap:wrap;gap:4px 16px}
+.people span{display:flex;align-items:center;gap:6px;font-weight:500}
+.people i{width:16px;height:7px;border-radius:1px}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:0 -12px}
+.dow{font-size:13px;color:var(--soft);padding-bottom:8px}
+.dow span{padding-left:7px}
+.dow :first-child{color:var(--sun)}
+.grid{user-select:none;-webkit-user-select:none}
+.grid.mine{touch-action:none}
+.d{height:clamp(56px,calc((100dvh - 285px)/6),74px);position:relative;border-radius:3px}
+button.d{background:var(--tile)}
+.d *{pointer-events:none}
+.d b{position:absolute;left:7px;top:5px;font-size:15px;line-height:1.4;font-weight:500;font-variant-numeric:tabular-nums;z-index:2}
+.d.sun b{color:var(--sun)}
+.d.on b{color:#fff}
+.ink{position:absolute;inset:0;background:var(--me);border-radius:3px}
+.ink.l{left:50%}
+.bars{position:absolute;left:0;right:0;bottom:0;top:28px;padding-bottom:3px;display:flex;flex-direction:column;gap:1px}
+.bars i{flex:1;position:relative}
+.bars i.f::before,.bars i.l::before{content:'';position:absolute;inset:0;background:var(--c)}
+.bars i.l::before{left:50%}
+.bars i.go-on::before{right:-3px}
+.d.sel{outline:2px solid var(--ink);outline-offset:0;z-index:3}
+.msg{min-height:24px;margin:14px 0;color:var(--sun)}
+.foot .warn{color:var(--sun)}
+.foot{padding-top:20px;min-height:104px}
+.foot h3{font-size:17px;font-weight:600;margin-bottom:6px}
+.foot p{color:var(--soft);display:flex;gap:12px}
+.foot p span{flex:none;width:92px}
+.foot p strong{color:var(--ink);font-weight:500}
+</style>
+</head>
+<body>
+<main class="app">
+  <section class="join" id="join">
+    <div class="art" id="art" aria-hidden="true"></div>
+    <h1>비는 날</h1>
+    <p class="sub">1월에 시간 되는 날을 칠하면 서로 볼 수 있어요.</p>
+    <label for="name">이름</label>
+    <input id="name" maxlength="8" autocomplete="off">
+    <div class="q">색</div>
+    <div class="colors" id="colors"></div>
+    <p class="msg" id="msg" role="alert"></p>
+    <button class="go" id="go">달력 열기</button>
+  </section>
+
+  <section id="cal" hidden>
+    <div class="top">
+      <h2>1월</h2>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tMine">내 달력</button>
+        <button role="tab" id="tAll">모두의 달력</button>
+      </div>
+    </div>
+    <div class="bar">
+      <div class="modes" id="modes">
+        <button data-m="f"><span class="sw"></span>하루 종일</button>
+        <button data-m="l"><span class="sw l"></span>오후 5시 이후</button>
+      </div>
+      <div class="people" id="people"></div>
+    </div>
+    <div class="dow"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="foot" id="foot" aria-live="polite"></div>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
