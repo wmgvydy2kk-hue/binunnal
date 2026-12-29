@@ -50,6 +50,9 @@ setInterval(refresh,10000);
 // 사람마다 가로 줄 하나. 다음 날도 하루 종일이면 칸 사이를 이어 준다
 const bars=(ps,d)=>{const s=document.createElement('span');s.className='bars';ps.forEach(p=>{const i=document.createElement('i'),v=p.days[d];if(v){i.className=v+(dow(d)<6&&p.days[d+1]==='f'?' go-on':'');i.style.setProperty('--c',p.color)}s.append(i)});return s};
 const typed=()=>$('name').value.trim();
+let prev=null;   // 첫 화면으로 돌아왔을 때, 칠한 날이 남아 있는 직전 이름
+const canMove=()=>!!prev&&!!typed()&&typed()!==prev&&!people.some(p=>p.name===typed());
+const moving=()=>canMove()&&$('moveOn').checked;
 function drawArt(){
   $('art').replaceChildren(...Array.from({length:42},(_,i)=>{
     const d=i-OFFSET+1,c=document.createElement('div');
@@ -58,7 +61,9 @@ function drawArt(){
   }));
 }
 function drawColors(){
-  const owner=c=>people.find(p=>p.color===c&&p.name!==typed());
+  $('move').hidden=!canMove();
+  if(canMove())$('moveText').textContent=`「${prev}」 이름으로 칠한 날을 이 이름으로 옮기기`;
+  const owner=c=>people.find(p=>p.color===c&&p.name!==typed()&&!(moving()&&p.name===prev));
   if(!color||owner(color))color=COLORS.find(c=>!owner(c))||'';
   $('colors').replaceChildren(...COLORS.map((c,k)=>{
     const own=owner(c),b=document.createElement('button');
@@ -72,7 +77,7 @@ function drawColors(){
   $('go').disabled=!typed()||!loaded||!color;
 }
 function draw(){
-  document.documentElement.style.setProperty('--me',me.color);
+  document.documentElement.style.setProperty('--me',me.color);$('myname').textContent=me.name;
   const mine=view==='mine';
   $('tMine').setAttribute('aria-selected',mine);$('tAll').setAttribute('aria-selected',!mine);
   $('modes').hidden=!mine;$('people').hidden=mine;
@@ -141,17 +146,32 @@ $('tAll').onclick=()=>{view='all';draw();refresh()};
 
 // ---- 들어가기 ----
 $('name').oninput=()=>{const p=people.find(p=>p.name===typed());if(p)color=p.color;drawColors()};
+$('moveOn').onchange=()=>{if(moving())color=people.find(p=>p.name===prev)?.color||color;drawColors()};
+$('back').onclick=async()=>{
+  const b=$('back');b.disabled=true;
+  clearTimeout(timer);while(saving)await new Promise(r=>setTimeout(r,50));
+  clearTimeout(timer);await save();
+  if(dirty){b.disabled=false;return}                    // 저장이 안 됐으면 머문다 (아래에 안내가 뜬다)
+  const n=me.name,painted=Object.keys(me.days).length>0;
+  if(!painted)try{await rpc('leave_room',{n})}catch{}   // 빈 이름은 남기지 않는다
+  prev=painted?n:null;me=null;
+  try{await load()}catch{}
+  b.disabled=false;$('moveOn').checked=false;
+  $('cal').hidden=true;$('join').hidden=false;scrollTo(0,0);drawArt();drawColors();
+  $('name').focus();$('name').select();
+};
 $('name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!$('go').disabled)$('go').click()};
 $('go').onclick=async()=>{
   const n=typed();$('go').disabled=true;$('msg').textContent='';
   try{
-    await rpc('join_room',{n,c:color});
+    if(moving())await rpc('rename_person',{n:prev,m:n,c:color});else await rpc('join_room',{n,c:color});
     await load();
-    me=people.find(p=>p.name===n);
+    me=people.find(p=>p.name===n);prev=null;$('moveOn').checked=false;view='mine';
     store.set('name',n);store.set('room',ROOM);
     $('join').hidden=true;$('cal').hidden=false;scrollTo(0,0);draw();
   }catch(e){
-    if(e.message==='color_taken'){try{await load()}catch{}drawArt();drawColors();$('msg').textContent='방금 다른 친구가 그 색을 골랐어요. 새로 고른 색으로 다시 눌러 주세요.'}
+    if(e.message==='name_taken'){try{await load()}catch{}drawColors();$('msg').textContent='이미 있는 이름이에요. 다른 이름을 써 주세요.'}
+    else if(e.message==='color_taken'){try{await load()}catch{}drawArt();drawColors();$('msg').textContent='방금 다른 친구가 그 색을 골랐어요. 새로 고른 색으로 다시 눌러 주세요.'}
     else{$('msg').textContent='연결이 안 됐어요. 잠시 뒤에 다시 눌러 주세요.';$('go').disabled=false}
   }
 };

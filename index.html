@@ -26,9 +26,8 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .art .bars{top:0;padding:3px 0}
 .join h1{font-weight:600;font-size:38px;line-height:1.15;letter-spacing:-.03em}
 .join .sub{color:var(--soft);margin:6px 0 30px}
-.join label,.q{font-size:14px;font-weight:500;color:var(--soft);display:block}
-.join input{width:100%;height:46px;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:none;font-size:20px;font-weight:500;margin-bottom:26px;outline-offset:4px}
-.join input::placeholder{color:#8a919c;font-weight:400}
+.join label:not(.move),.q{font-size:14px;font-weight:500;color:var(--soft);display:block}
+.join #name{width:100%;height:46px;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:none;font-size:20px;font-weight:500;margin-bottom:26px;outline-offset:4px}
 .colors{display:flex;justify-content:space-between;margin-top:12px}
 .colors button{width:34px;height:34px;border-radius:50%;position:relative}
 .colors button::before{content:'';position:absolute;inset:-5px}
@@ -37,7 +36,13 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .go{margin-top:auto;height:54px;border-radius:6px;background:var(--ink);color:#fff;font-size:16px;font-weight:500;width:100%}
 .go:disabled{background:#e6e8ed;color:#69707c;cursor:default}
 
+.join #name:focus{outline:none;box-shadow:0 1.5px 0 var(--ink)}
 /* 달력 */
+.who{display:flex;justify-content:space-between;align-items:center;margin:-14px 0 8px;color:var(--soft)}
+.who button{padding:8px 12px 8px 0}
+.who span{color:var(--ink);font-weight:500}
+.move{display:flex;gap:9px;align-items:center;margin-top:20px;font-size:15px;color:var(--ink)}
+.move input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--ink)}
 .top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px}
 .top h2{font-weight:600;font-size:30px;line-height:1.2;letter-spacing:-.03em}
 .tabs{display:flex;gap:20px}
@@ -59,7 +64,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .dow :first-child{color:var(--sun)}
 .grid{user-select:none;-webkit-user-select:none}
 .grid.mine{touch-action:none}
-.d{height:clamp(56px,calc((100dvh - 285px)/6),74px);position:relative;border-radius:3px}
+.d{height:clamp(56px,calc((100dvh - 315px)/6),74px);position:relative;border-radius:3px}
 button.d{background:var(--tile)}
 .d *{pointer-events:none}
 .d b{position:absolute;left:7px;top:5px;font-size:15px;line-height:1.4;font-weight:500;font-variant-numeric:tabular-nums;z-index:2}
@@ -92,11 +97,13 @@ button.d{background:var(--tile)}
     <input id="name" maxlength="8" autocomplete="off">
     <div class="q">색</div>
     <div class="colors" id="colors"></div>
+    <label class="move" id="move" hidden><input type="checkbox" id="moveOn"><span id="moveText"></span></label>
     <p class="msg" id="msg" role="alert"></p>
     <button class="go" id="go">달력 열기</button>
   </section>
 
   <section id="cal" hidden>
+    <div class="who"><button id="back">‹ 첫 화면</button><span id="myname"></span></div>
     <div class="top">
       <h2>1월</h2>
       <div class="tabs" role="tablist">
@@ -117,6 +124,6 @@ button.d{background:var(--tile)}
   </section>
 </main>
 <script src="config.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
