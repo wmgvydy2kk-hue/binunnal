@@ -60,7 +60,25 @@ function drawArt(){
     return c;
   }));
 }
+// 이 휴대폰이 기억하는 이름
+const known=()=>store.get('room')===ROOM&&people.find(p=>p.name===store.get('name'))||null;
+// 이미 등록한 이름은 치지 않고 눌러서 들어간다
+function enter(p,v){
+  me=p;prev=null;$('moveOn').checked=false;view=v;sel=0;
+  store.set('name',p.name);store.set('room',ROOM);$('name').value=p.name;
+  $('join').hidden=true;$('cal').hidden=false;scrollTo(0,0);draw();
+}
+function drawNames(){
+  $('again').hidden=!people.length;
+  $('names').replaceChildren(...people.map(p=>{
+    const b=document.createElement('button'),i=document.createElement('i');
+    i.style.background=p.color;b.append(i,p.name);
+    b.onclick=()=>enter(people.find(q=>q.name===p.name)||p,'mine');
+    return b;
+  }));
+}
 function drawColors(){
+  drawNames();
   $('move').hidden=!canMove();
   if(canMove())$('moveText').textContent=`「${prev}」 이름으로 칠한 날을 이 이름으로 옮기기`;
   const owner=c=>people.find(p=>p.color===c&&p.name!==typed()&&!(moving()&&p.name===prev));
@@ -143,7 +161,7 @@ $('grid').addEventListener('click',e=>{
   else if(e.detail===0&&e.isTrusted){act=me.days[d]===mode?'x':mode;apply(c);act=null}   // 키보드
 });
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
-$('tMine').onclick=()=>{if(!me)return showJoin();view='mine';draw()};
+$('tMine').onclick=()=>{if(!me)me=known();if(!me)return showJoin();view='mine';draw()};
 $('tAll').onclick=()=>{view='all';draw();refresh()};
 
 // ---- 들어가기 ----
@@ -151,7 +169,7 @@ $('name').oninput=()=>{const p=people.find(p=>p.name===typed());if(p)color=p.col
 $('moveOn').onchange=()=>{if(moving())color=people.find(p=>p.name===prev)?.color||color;drawColors()};
 function showJoin(){$('cal').hidden=true;$('join').hidden=false;scrollTo(0,0);drawArt();drawColors()}
 function showAll(){view='all';sel=0;$('join').hidden=true;$('cal').hidden=false;scrollTo(0,0);draw()}
-$('look').onclick=()=>{showAll();refresh()};
+$('look').onclick=()=>{me=known();showAll();refresh()};
 $('back').onclick=async()=>{
   if(!me)return showJoin();
   const b=$('back');b.disabled=true;
@@ -172,9 +190,7 @@ $('go').onclick=async()=>{
   try{
     if(moving())await rpc('rename_person',{n:prev,m:n,c:color});else await rpc('join_room',{n,c:color});
     await load();
-    me=people.find(p=>p.name===n);prev=null;$('moveOn').checked=false;view='mine';
-    store.set('name',n);store.set('room',ROOM);
-    $('join').hidden=true;$('cal').hidden=false;scrollTo(0,0);draw();
+    enter(people.find(p=>p.name===n),'mine');
   }catch(e){
     if(e.message==='name_taken'){try{await load()}catch{}drawColors();$('msg').textContent='이미 있는 이름이에요. 다른 이름을 써 주세요.'}
     else if(e.message==='color_taken'){try{await load()}catch{}drawArt();drawColors();$('msg').textContent='방금 다른 친구가 그 색을 골랐어요. 새로 고른 색으로 다시 눌러 주세요.'}
@@ -190,7 +206,7 @@ $('go').onclick=async()=>{
   if(again)showAll();
   try{
     await load();$('name').oninput();drawArt();
-    if(again&&!$('cal').hidden){me=people.find(p=>p.name===again)||null;if(me)draw();else showJoin()}
+    if(again&&!$('cal').hidden){me=me||known();if(me)draw();else showJoin()}
   }catch(e){
     showJoin();
     $('msg').textContent=e.message==='no_room'?'링크가 잘못됐어요. 친구에게 링크를 다시 받아 주세요.':'연결이 안 됐어요. 새로 고침해 주세요.'}

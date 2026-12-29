@@ -34,6 +34,10 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .colors button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 4.5px var(--ink)}
 .colors button:disabled{opacity:.22;cursor:default}
 .go{margin-top:auto;height:54px;border-radius:6px;background:var(--ink);color:#fff;font-size:16px;font-weight:500;width:100%}
+.again{margin-bottom:26px}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.names button{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:6px;background:var(--tile);font-weight:500}
+.names i{width:16px;height:7px;border-radius:1px}
 .look{height:48px;margin-top:6px;width:100%;font-weight:500}
 .look:disabled{color:var(--soft);cursor:default}
 .go:disabled{background:#e6e8ed;color:#69707c;cursor:default}
@@ -95,7 +99,11 @@ button.d{background:var(--tile)}
     <div class="art" id="art" aria-hidden="true"></div>
     <h1>비는 날</h1>
     <p class="sub">1월에 시간 되는 날을 칠하면 서로 볼 수 있어요.</p>
-    <label for="name">이름</label>
+    <div class="again" id="again" hidden>
+      <div class="q">이미 등록했으면 내 이름을 누르세요</div>
+      <div class="names" id="names"></div>
+    </div>
+    <label for="name">처음이면 이름 쓰기</label>
     <input id="name" maxlength="8" autocomplete="off">
     <div class="q">색</div>
     <div class="colors" id="colors"></div>
@@ -127,6 +135,6 @@ button.d{background:var(--tile)}
   </section>
 </main>
 <script src="config.js"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
