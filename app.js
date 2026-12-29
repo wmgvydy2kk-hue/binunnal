@@ -42,7 +42,7 @@ async function refresh(){
   if(document.visibilityState==='hidden'||act)return;
   try{await load()}catch{return}
   if(act)return;
-  if(me)draw();else{drawArt();drawColors()}
+  if(!$('cal').hidden)draw();else{drawArt();drawColors()}
 }
 setInterval(refresh,10000);
 
@@ -74,10 +74,12 @@ function drawColors(){
     return b;
   }));
   if(loaded)$('msg').textContent=color?'':'8명이 모두 찼어요. 이미 등록한 이름으로만 들어갈 수 있어요.';
+  $('look').disabled=!loaded;
   $('go').disabled=!typed()||!loaded||!color;
 }
 function draw(){
-  document.documentElement.style.setProperty('--me',me.color);$('myname').textContent=me.name;
+  if(me)document.documentElement.style.setProperty('--me',me.color);
+  $('myname').textContent=me?me.name:'';
   const mine=view==='mine';
   $('tMine').setAttribute('aria-selected',mine);$('tAll').setAttribute('aria-selected',!mine);
   $('modes').hidden=!mine;$('people').hidden=mine;
@@ -95,7 +97,7 @@ function draw(){
 }
 function paint(b,d,mine){
   b.querySelectorAll('.ink,.bars').forEach(x=>x.remove());
-  const v=me.days[d];
+  const v=me?.days[d];   // 이름 없이 구경할 때는 me가 없다
   b.classList.toggle('on',mine&&v==='f');b.classList.toggle('sel',!mine&&d===sel);
   if(mine){
     b.setAttribute('aria-label',`1월 ${d}일 ${v==='f'?'하루 종일':v==='l'?'오후 5시 이후':'비어 있음'}`);
@@ -141,13 +143,17 @@ $('grid').addEventListener('click',e=>{
   else if(e.detail===0&&e.isTrusted){act=me.days[d]===mode?'x':mode;apply(c);act=null}   // 키보드
 });
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
-$('tMine').onclick=()=>{view='mine';draw()};
+$('tMine').onclick=()=>{if(!me)return showJoin();view='mine';draw()};
 $('tAll').onclick=()=>{view='all';draw();refresh()};
 
 // ---- 들어가기 ----
 $('name').oninput=()=>{const p=people.find(p=>p.name===typed());if(p)color=p.color;drawColors()};
 $('moveOn').onchange=()=>{if(moving())color=people.find(p=>p.name===prev)?.color||color;drawColors()};
+function showJoin(){$('cal').hidden=true;$('join').hidden=false;scrollTo(0,0);drawArt();drawColors()}
+function showAll(){view='all';sel=0;$('join').hidden=true;$('cal').hidden=false;scrollTo(0,0);draw()}
+$('look').onclick=()=>{showAll();refresh()};
 $('back').onclick=async()=>{
+  if(!me)return showJoin();
   const b=$('back');b.disabled=true;
   clearTimeout(timer);while(saving)await new Promise(r=>setTimeout(r,50));
   clearTimeout(timer);await save();
@@ -157,7 +163,7 @@ $('back').onclick=async()=>{
   prev=painted?n:null;me=null;
   try{await load()}catch{}
   b.disabled=false;$('moveOn').checked=false;
-  $('cal').hidden=true;$('join').hidden=false;scrollTo(0,0);drawArt();drawColors();
+  showJoin();
   $('name').focus();$('name').select();
 };
 $('name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!$('go').disabled)$('go').click()};
@@ -179,6 +185,13 @@ $('go').onclick=async()=>{
   $('name').value=store.get('name')||'';
   drawArt();drawColors();
   if(!ROOM){$('msg').textContent='친구가 보내 준 링크를 다시 눌러서 들어와 주세요.';return}
-  try{await load();$('name').oninput();drawArt()}
-  catch(e){$('msg').textContent=e.message==='no_room'?'링크가 잘못됐어요. 친구에게 링크를 다시 받아 주세요.':'연결이 안 됐어요. 새로 고침해 주세요.'}
+  // 이 휴대폰으로 들어온 적이 있으면 첫 화면을 건너뛰고 모두의 달력부터 보여 준다
+  const again=store.get('room')===ROOM&&store.get('name');
+  if(again)showAll();
+  try{
+    await load();$('name').oninput();drawArt();
+    if(again&&!$('cal').hidden){me=people.find(p=>p.name===again)||null;if(me)draw();else showJoin()}
+  }catch(e){
+    showJoin();
+    $('msg').textContent=e.message==='no_room'?'링크가 잘못됐어요. 친구에게 링크를 다시 받아 주세요.':'연결이 안 됐어요. 새로 고침해 주세요.'}
 })();
